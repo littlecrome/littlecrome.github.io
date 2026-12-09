@@ -210,7 +210,7 @@ anniv:{words:[
 const MAP=[[0,0,'roof',0,0],[0,'roof','roof','roof',0],['wood','glass','door','glass','wood'],['grass','grass','grass','grass','grass']];
 const ORDER=[];for(let r=MAP.length-1;r>=0;r--)for(let c=0;c<5;c++)if(MAP[r][c])ORDER.push(r*5+c);
 const GOAL=ORDER.length;
-const COLS=['#ff5ea8','#3d7bff','#ff8a1f','#8a4dff'];
+const COLS=['#ff5ea8','#3d7bff','#ff8a1f','#8a4dff','#e53935'];
 const PRAISE=['Bravo !','Super !','Génial !','Trop fort !','Excellent !'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,7 +238,7 @@ function drawSetup(){
       <label class="choice"><input type="radio" name="lv${i}" value="C" ${p.level==='C'?'checked':''}><span>Champion <span class="en" lang="en">· un/une & reading, 9+</span></span></label>
     </div></fieldset>
     <fieldset class="field"><legend>Couleur <span class="en" lang="en">Colour</span></legend><div class="choices">
-      ${COLS.map((c,k)=>`<label class="choice swatch"><input type="radio" name="co${i}" value="${k}" ${p.color===k?'checked':''} aria-label="${['rose','bleu','orange','violet'][k]}"><span style="background:${c}"></span></label>`).join('')}
+      ${COLS.map((c,k)=>`<label class="choice swatch"><input type="radio" name="co${i}" value="${k}" ${p.color===k?'checked':''} aria-label="${['rose','bleu','orange','violet','rouge'][k]}"><span style="background:${c}"></span></label>`).join('')}
     </div></fieldset>
   </div>`).join('');
 }
@@ -346,7 +346,7 @@ function renderQ(){
     </div>
     <p class="heard" id="heard"></p>
     <p class="word" id="reveal" hidden>${esc(full(w))}</p>
-    <div class="mum"><p>Maman valide :</p><span class="en" lang="en">Did they say it right?</span>
+    <div class="mum"><p>Maman valide - <span class="en" lang="en">Did they say it right?</span></p>
       <div class="row"><button class="yes" id="ok">Oui, c’est juste</button><button class="nope" id="ko">Pas encore</button></div></div>`;
   }else if(type==='ecoute'){
     h=`<p class="prompt">Écoute et trouve la bonne image !<span class="en" lang="en">Listen, then tap the right picture</span></p>
