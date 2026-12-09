@@ -73,6 +73,15 @@ legend{font-weight:800;margin-bottom:8px}
         <label class="choice"><input type="radio" name="n" value="2" checked><span>2 joueurs</span></label>
       </div>
     </fieldset>
+    <fieldset style="margin-top:18px">
+      <legend>Thème <span class="en" lang="en">Theme</span></legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="th" value="classique"><span>🏡 Classique</span></label>
+        <label class="choice"><input type="radio" name="th" value="noel"><span>🎄 Noël</span></label>
+        <label class="choice"><input type="radio" name="th" value="anniv"><span>🎂 Anniversaire</span></label>
+      </div>
+    </fieldset>
+    <p id="novoice" class="en" lang="en" hidden style="margin:18px 0 0">This device has no French voice, so the game will stay quiet instead of reading the words in English. To hear the words, add a French voice in your device's speech settings (on iPhone or iPad: Settings › Accessibility › Spoken Content › Voices › French), then reload this page.</p>
   </div>
   <div class="players" id="pcards"></div>
   <button class="go" id="start">Jouer !</button>
@@ -178,6 +187,14 @@ const W=[
 ['👻','un','fantôme',2],['🗺️','une','carte',2],['🕯️','une','bougie',2],['🐢','une','tortue',2],['🦔','un','hérisson',2],
 ['🍓','une','fraise',2],['☁️','un','nuage',2],['🐧','un','pingouin',2],['🧟','un','zombie',2],['🐸','une','grenouille',2],
 ['🦈','un','requin',2],['🗡️','une','épée',2],['🧀','un','fromage',2],['🥖','une','baguette',2]];
+const THEMES={
+classique:{words:[]},
+noel:{words:[
+['🎄','un','sapin',1],['🎁','un','cadeau',1],['🔔','une','cloche',1],['🧦','une','chaussette',1],['🍪','un','biscuit',1],['🍫','un','chocolat',1],
+['⛄','un','bonhomme de neige',2],['❄️','un','flocon',2],['🦌','un','renne',2],['🧣','une','écharpe',2],['🧤','un','gant',2],['🛷','une','luge',2],['👼','un','ange',2]]},
+anniv:{words:[
+['🎈','un','ballon',1],['🎁','un','cadeau',1],['🍬','un','bonbon',1],['🎩','un','chapeau',1],['🍕','une','pizza',1],['🧸','un','nounours',1],
+['🎉','une','fête',2],['🍭','une','sucette',2],['🤡','un','clown',2],['🪅','une','piñata',2],['💌','une','lettre',2]]}};
 const MAP=[[0,0,'roof',0,0],[0,'roof','roof','roof',0],['wood','glass','door','glass','wood'],['grass','grass','grass','grass','grass']];
 const ORDER=[];for(let r=MAP.length-1;r>=0;r--)for(let c=0;c<5;c++)if(MAP[r][c])ORDER.push(r*5+c);
 const GOAL=ORDER.length;
@@ -193,6 +210,10 @@ let saved={};try{saved=JSON.parse(localStorage.getItem('blocabloc')||'{}')}catch
 const def=[{name:'Joueur 1',level:'C',color:0},{name:'Joueur 2',level:'E',color:1}];
 const setupP=[0,1].map(i=>Object.assign({},def[i],(saved.p||[])[i]||{}));
 if(saved.n)document.querySelector(`input[name=n][value="${saved.n===1?1:2}"]`).checked=true;
+// No saved choice yet: suggest Noël in December.
+let theme=THEMES[saved.th]?saved.th:(new Date().getMonth()===11?'noel':'classique');
+document.querySelector(`input[name=th][value="${theme}"]`).checked=true;
+document.querySelectorAll('input[name=th]').forEach(r=>r.addEventListener('change',()=>theme=r.value));
 
 function drawSetup(){
   const n=+document.querySelector('input[name=n]:checked').value;
@@ -216,7 +237,7 @@ function readSetup(){
     setupP[i].level=document.querySelector(`input[name=lv${i}]:checked`).value;
     setupP[i].color=+document.querySelector(`input[name=co${i}]:checked`).value;
   }
-  try{localStorage.setItem('blocabloc',JSON.stringify({n,p:setupP}))}catch(e){}
+  try{localStorage.setItem('blocabloc',JSON.stringify({n,p:setupP,th:theme}))}catch(e){}
   return n;
 }
 document.querySelectorAll('input[name=n]').forEach(r=>r.addEventListener('change',()=>{readSetupSafe();drawSetup()}));
@@ -225,12 +246,24 @@ drawSetup();
 
 /* voice: Claude tts, else browser French voice */
 let tts=null,dict=null,listening=false;
+// Browsers load voices asynchronously, so pick the French one once the list arrives.
+let frVoice=null,noFrench=false;
+function loadVoices(){
+  try{const all=speechSynthesis.getVoices();if(!all.length)return;
+    const score=v=>(/^fr[-_]fr/i.test(v.lang)?4:0)+(/google|amélie|amelie|thomas|audrey|aurélie|marie|denise|henri/i.test(v.name)?2:0)+(v.localService?1:0);
+    frVoice=all.filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0]||null;
+    noFrench=!frVoice;$('novoice').hidden=!noFrench||!!tts;
+  }catch(e){}
+}
 function speak(text){
   if(tts){tts.speak(text,{language:'fr'}).catch(()=>{});return}
-  try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.85;
-    const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){}
+  try{const s=window.speechSynthesis;if(!s)return;if(!frVoice)loadVoices();
+    // An English voice reading French is worse than silence.
+    if(noFrench)return;
+    s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=frVoice?frVoice.lang:'fr-FR';u.rate=.85;
+    if(frVoice)u.voice=frVoice;s.speak(u)}catch(e){}
 }
-const canSpeak=()=>!!tts||('speechSynthesis' in window);
+const canSpeak=()=>!!tts||(('speechSynthesis' in window)&&!noFrench);
 
 let st=null;
 function start(){
@@ -254,8 +287,12 @@ function drawPlots(){
 }
 
 function pick(level){
-  const pool=W.filter(w=>level==='C'||w[3]===1);
-  let w;do{w=rnd(pool)}while(st.recent.includes(w[2])&&pool.length>10);
+  const ok=w=>level==='C'||w[3]===1;
+  const extra=THEMES[theme].words.filter(ok),names=new Set(extra.map(w=>w[2]));
+  // Theme words replace base words of the same name (🎈 ballon over ⚽ ballon).
+  const pool=[...extra,...W.filter(w=>ok(w)&&!names.has(w[2]))];
+  const src=extra.length&&Math.random()<.6?extra:pool;
+  let w,tries=0;do{w=rnd(src)}while(st.recent.includes(w[2])&&tries++<30);
   st.recent.push(w[2]);if(st.recent.length>10)st.recent.shift();
   return [w,pool];
 }
@@ -409,7 +446,7 @@ if(!inClaude){const wd=webDictation();if(wd)wireDict(wd)}
   if(d)wireDict(d);else{const wd=webDictation();if(wd)wireDict(wd)}
   if(st&&st.q&&!st.q.done)renderQ();
 }}catch(e){}})();
-try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
 }
 </script>
 </body>
