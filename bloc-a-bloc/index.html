@@ -162,6 +162,18 @@ legend{font-weight:800;margin-bottom:8px}
 </main>
 
 <style>
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--soft)}
+.foot label{font-weight:800}
+.foot select{max-width:100%;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:6px 10px;color:inherit;font:600 14px Nunito,system-ui,sans-serif}
+.foot button{min-height:40px;padding:6px 14px;font-size:14px}
+</style>
+<footer class="wrap foot" id="voicebox" hidden>
+  <label for="voice">Voix <span class="en" lang="en">Voice</span></label>
+  <select id="voice"></select>
+  <button type="button" class="alt" id="testvoice">Écouter</button>
+</footer>
+
+<style>
 dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:28px;max-width:min(92vw,440px);text-align:center}
 dialog::backdrop{background:rgba(10,20,40,.55)}
 dialog h2{font-size:40px;margin-bottom:8px}
@@ -247,14 +259,22 @@ drawSetup();
 /* voice: Claude tts, else browser French voice */
 let tts=null,dict=null,listening=false;
 // Browsers load voices asynchronously, so pick the French one once the list arrives.
-let frVoice=null,noFrench=false;
+let frVoice=null,frVoices=[],noFrench=false;
+let savedVoice='';try{savedVoice=localStorage.getItem('blocabloc-voice')||''}catch(e){}
 function loadVoices(){
   try{const all=speechSynthesis.getVoices();if(!all.length)return;
-    const score=v=>(/^fr[-_]fr/i.test(v.lang)?4:0)+(/google|amélie|amelie|thomas|audrey|aurélie|marie|denise|henri/i.test(v.name)?2:0)+(v.localService?1:0);
-    frVoice=all.filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0]||null;
+    // Chrome's Google voice sounds far more natural than the built-in macOS ones.
+    const score=v=>(/google/i.test(v.name)?8:0)+(/^fr[-_]fr/i.test(v.lang)?4:0)+(/amélie|amelie|thomas|audrey|aurélie|marie|denise|henri/i.test(v.name)?2:0);
+    frVoices=all.filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
+    const want=frVoice?frVoice.name:savedVoice;
+    frVoice=frVoices.find(v=>v.name===want)||frVoices[0]||null;
     noFrench=!frVoice;$('novoice').hidden=!noFrench||!!tts;
+    $('voicebox').hidden=noFrench||!!tts;
+    $('voice').innerHTML=frVoices.map((v,i)=>`<option value="${i}" ${v===frVoice?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
   }catch(e){}
 }
+$('voice').addEventListener('change',e=>{frVoice=frVoices[+e.target.value]||frVoice;try{localStorage.setItem('blocabloc-voice',frVoice.name)}catch(e){}speak('Bonjour ! Un pingouin.')});
+$('testvoice').addEventListener('click',()=>speak('Bonjour ! Un pingouin.'));
 function speak(text){
   if(tts){tts.speak(text,{language:'fr'}).catch(()=>{});return}
   try{const s=window.speechSynthesis;if(!s)return;if(!frVoice)loadVoices();
