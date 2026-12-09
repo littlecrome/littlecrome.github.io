@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloc à Bloc</title>
+<meta name="claude:search" content="A French vocabulary game for kids where every word you say or find places a block on your blocky house. One or two players take turns, at an easy picture level or a harder level with un/une. It plays like a crafting and building game in a bright sky-and-grass pixel world, with listening, speaking, reading and gender challenges.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, loud, kind — a game for a 7 and a 10 year old.
+   IDEA: a building plot in a blocky world; every French word earns a block for your house.
+   PICTURE: the sky-and-grass scene with each player's house growing block by block.
+   COLOUR and TYPE: sky blue ground, grass green, wood brown, coin yellow accent; night sky in dark. Pixelify Sans titles, Nunito body.
+   LAYOUT: challenge card first, build scene beside it (stacked on phones); setup screen before. */
+:root{color-scheme:light dark;--sky:light-dark(#7fd3f7,#14213d);--sky2:light-dark(#c4ecfb,#2a3a63);--card:light-dark(#fff,#1d2538);--ink:light-dark(#1b1f2a,#f3f5fb);--soft:light-dark(#566074,#b7c0d6);--grass:#4caf50;--dirt:#8b5a2b;--coin:#ffc928;--coinInk:#3a2a00;--ok:light-dark(#1f7a33,#6fe08a);--no:light-dark(#b3261e,#ff8a80);--line:light-dark(#d8dde8,#36405a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(var(--sky),var(--sky2));min-height:100vh;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;font-weight:800;cursor:pointer;background:var(--coin);color:var(--coinInk);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+button.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),inset 0 -5px 0 var(--line)}
+:focus-visible{outline:4px solid #ff5ea8;outline-offset:3px}
+.en{font-size:14px;color:var(--soft);font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:grid;grid-template-columns:repeat(2,16px);gap:3px}
+.logo i{width:16px;height:16px;border-radius:3px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+.top h1{font-size:clamp(32px,6vw,48px)}
+</style>
+<header class="wrap top">
+  <div class="logo" aria-hidden="true"><i style="background:var(--grass)"></i><i style="background:var(--coin)"></i><i style="background:#b07a43"></i><i style="background:#c0392b"></i></div>
+  <h1>Bloc à Bloc</h1>
+  <span class="en" lang="en">Say it in French, build your house</span>
+</header>
+
+<style>
+.setup{display:grid;gap:18px}
+.card{background:var(--card);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:800;margin-bottom:8px}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field input[type=text]{min-height:48px;border-radius:10px;border:2px solid var(--line);background:transparent;padding:8px 12px;font-size:18px}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.choice span{display:block;min-height:48px;padding:10px 16px;border-radius:12px;border:3px solid var(--line);font-weight:800}
+.choice input:checked+span{border-color:var(--ink);background:color-mix(in srgb,var(--coin) 40%,transparent)}
+.choice input:focus-visible+span{outline:4px solid #ff5ea8;outline-offset:3px}
+.swatch span{width:52px;height:52px;padding:0}
+.go{font-size:22px;padding:14px 36px;justify-self:start}
+.card h2{font-size:28px;margin-bottom:14px}
+</style>
+<main class="wrap">
+<section id="setup" class="setup" aria-labelledby="setupT">
+  <h2 id="setupT" class="sr">Préparer la partie</h2>
+  <div class="card">
+    <fieldset>
+      <legend>Combien de joueurs ? <span class="en" lang="en">How many players?</span></legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="n" value="1"><span>1 joueur</span></label>
+        <label class="choice"><input type="radio" name="n" value="2" checked><span>2 joueurs</span></label>
+      </div>
+    </fieldset>
+  </div>
+  <div class="players" id="pcards"></div>
+  <button class="go" id="start">Jouer !</button>
+</section>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
+.turn{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.turn h2{font-size:clamp(26px,4vw,34px)}
+.dot{width:22px;height:22px;border-radius:5px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+.pic{font-size:clamp(96px,18vw,150px);line-height:1;text-align:center;padding:14px 0;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
+.prompt{text-align:center;font-weight:800;font-size:22px}
+.prompt .en{display:block}
+.word{text-align:center;font-family:"Pixelify Sans",sans-serif;font-size:clamp(32px,6vw,46px);margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:16px}
+.opts button{font-size:64px;min-height:120px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 3px var(--line),inset 0 -6px 0 var(--line)}
+.opts button.big{font-size:40px;font-family:"Pixelify Sans",sans-serif}
+.heard{text-align:center;min-height:1.5em;color:var(--soft);margin-top:10px}
+.mum{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px;text-align:center}
+.mum p{margin:0 0 4px;font-weight:800}
+.yes{background:var(--ok);color:#fff}.nope{background:var(--no);color:#fff}
+.fb{margin-top:18px;text-align:center;border-radius:14px;padding:14px}
+.fb.good{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.fb.bad{background:color-mix(in srgb,var(--no) 15%,transparent)}
+.fb strong{display:block;font-family:"Pixelify Sans",sans-serif;font-size:30px}
+.mic.on{background:var(--no);color:#fff}
+</style>
+<section id="game" class="game" hidden aria-label="Partie">
+  <div class="card" id="qcard">
+    <div class="turn"><span class="dot" id="tdot"></span><h2 id="tname" tabindex="-1"></h2></div>
+    <div id="qbody"></div>
+    <div id="fb" class="fb" hidden></div>
+  </div>
+
+<style>
+.scene{position:relative;border-radius:18px;overflow:hidden;background:var(--sky);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.plots{display:flex;gap:16px;justify-content:space-around;align-items:flex-end;padding:90px 12px 0;position:relative;z-index:1}
+.ground{height:70px;background:linear-gradient(var(--grass) 0 14px,var(--dirt) 14px)}
+.orb{position:absolute;top:18px;right:22px;width:56px;height:56px;border-radius:8px;background:light-dark(#ffe066,#e8ecf5);box-shadow:0 0 0 8px light-dark(rgba(255,224,102,.35),rgba(232,236,245,.15))}
+.cloud{position:absolute;height:18px;background:light-dark(#fff,#3b4b78);border-radius:4px;opacity:.9}
+.cloud::before{content:"";position:absolute;left:18%;top:-12px;width:45%;height:14px;background:inherit;border-radius:4px}
+.scene{--cs:clamp(24px,3.3vw,42px)}@media(max-width:860px){.scene{--cs:clamp(24px,7vw,42px)}}
+.plot{display:grid;gap:8px;justify-items:center;position:relative;z-index:1}
+.house{display:grid;grid-template-columns:repeat(5,var(--cs));gap:2px}
+.c{aspect-ratio:1;border-radius:3px}
+.c.e{outline:2px dashed light-dark(rgba(0,0,0,.18),rgba(255,255,255,.18));outline-offset:-3px}
+.c.n{visibility:hidden}
+.c.f{box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.22);animation:pop .35s ease-out}
+@keyframes pop{0%{transform:translateY(-30px) scale(.6);opacity:0}70%{transform:translateY(3px)}100%{transform:none;opacity:1}}
+.grass{background:linear-gradient(#5cc45f 0 32%,#8b5a2b 32%)}
+.wood{background:repeating-linear-gradient(#b07a43 0 9px,#93622f 9px 11px)}
+.glass{background:linear-gradient(135deg,#d9f4fd 0 30%,#9fdcf2 30% 60%,#d9f4fd 60%)}
+.door{background:radial-gradient(circle at 75% 55%,#ffc928 0 3px,transparent 4px),#6b3f1d}
+.roof{background:repeating-linear-gradient(90deg,#c0392b 0 14px,#9e2a1f 14px 16px)}
+.tag{background:var(--card);border-radius:10px;padding:6px 12px;font-weight:800;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.tag .dot{width:16px;height:16px}
+.plot.cur .tag{box-shadow:0 0 0 3px var(--ink)}
+.streak{font-size:14px;font-weight:800;color:var(--ink)}
+.plot .house{margin-top:6px}
+.under{display:flex;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+</style>
+  <div>
+    <div class="scene" id="scene" aria-label="Les maisons">
+      <span class="orb" aria-hidden="true"></span>
+      <span class="cloud" style="top:40px;left:8%;width:90px" aria-hidden="true"></span>
+      <span class="cloud" style="top:90px;left:46%;width:64px" aria-hidden="true"></span>
+      <div id="plots" class="plots"></div>
+      <div class="ground" aria-hidden="true"></div>
+    </div>
+    <div class="under">
+      <span class="en" lang="en">14 blocks finish a house. 3 right in a row = bonus block.</span>
+      <button class="alt" id="quit">Nouvelle partie</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:28px;max-width:min(92vw,440px);text-align:center}
+dialog::backdrop{background:rgba(10,20,40,.55)}
+dialog h2{font-size:40px;margin-bottom:8px}
+</style>
+<dialog id="win" aria-labelledby="winT">
+  <h2 id="winT"></h2>
+  <p id="winP"></p>
+  <div class="row"><button id="again">Rejouer</button><button class="alt" id="change">Changer les joueurs</button></div>
+</dialog>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+{
+const W=[
+['🍎','une','pomme',1],['🐱','un','chat',1],['🐶','un','chien',1],['🏠','une','maison',1],['🌳','un','arbre',1],
+['☀️','un','soleil',1],['⭐','une','étoile',1],['🍄','un','champignon',1],['🪙','une','pièce',1],['🐷','un','cochon',1],
+['🐮','une','vache',1],['🐟','un','poisson',1],['🌸','une','fleur',1],['❤️','un','cœur',1],['🎂','un','gâteau',1],
+['🚗','une','voiture',1],['🌙','une','lune',1],['🔥','un','feu',1],['🔑','une','clé',1],['🍌','une','banane',1],
+['🥚','un','œuf',1],['🐰','un','lapin',1],['🐦','un','oiseau',1],['🍦','une','glace',1],['⚽','un','ballon',1],['📖','un','livre',1],
+['🛡️','un','bouclier',2],['⛏️','une','pioche',2],['💎','un','diamant',2],['👑','une','couronne',2],['🐉','un','dragon',2],
+['🏰','un','château',2],['🚀','une','fusée',2],['🕷️','une','araignée',2],['💣','une','bombe',2],['🏹','un','arc',2],
+['⚡','un','éclair',2],['⛰️','une','montagne',2],['🌋','un','volcan',2],['🦇','une','chauve-souris',2],['🐺','un','loup',2],
+['👻','un','fantôme',2],['🗺️','une','carte',2],['🕯️','une','bougie',2],['🐢','une','tortue',2],['🦔','un','hérisson',2],
+['🍓','une','fraise',2],['☁️','un','nuage',2],['🐧','un','pingouin',2],['🧟','un','zombie',2],['🐸','une','grenouille',2],
+['🦈','un','requin',2],['🗡️','une','épée',2],['🧀','un','fromage',2],['🥖','une','baguette',2]];
+const MAP=[[0,0,'roof',0,0],[0,'roof','roof','roof',0],['wood','glass','door','glass','wood'],['grass','grass','grass','grass','grass']];
+const ORDER=[];for(let r=MAP.length-1;r>=0;r--)for(let c=0;c<5;c++)if(MAP[r][c])ORDER.push(r*5+c);
+const GOAL=ORDER.length;
+const COLS=['#ff5ea8','#3d7bff','#ff8a1f','#8a4dff'];
+const PRAISE=['Bravo !','Super !','Génial !','Trop fort !','Excellent !'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const full=w=>w[1]+' '+w[2];
+
+let saved={};try{saved=JSON.parse(localStorage.getItem('blocabloc')||'{}')}catch(e){}
+const def=[{name:'Joueur 1',level:'C',color:0},{name:'Joueur 2',level:'E',color:1}];
+const setupP=[0,1].map(i=>Object.assign({},def[i],(saved.p||[])[i]||{}));
+if(saved.n)document.querySelector(`input[name=n][value="${saved.n===1?1:2}"]`).checked=true;
+
+function drawSetup(){
+  const n=+document.querySelector('input[name=n]:checked').value;
+  $('pcards').innerHTML=setupP.slice(0,n).map((p,i)=>`
+  <div class="card"><h2>Joueur ${i+1}</h2>
+    <div class="field"><label for="nm${i}">Prénom <span class="en" lang="en">Name</span></label>
+      <input type="text" id="nm${i}" value="${esc(p.name)}" maxlength="14" autocomplete="off"></div>
+    <fieldset class="field"><legend>Niveau <span class="en" lang="en">Level</span></legend><div class="choices">
+      <label class="choice"><input type="radio" name="lv${i}" value="E" ${p.level==='E'?'checked':''}><span>Explorateur <span class="en" lang="en">· pictures, ages 5–8</span></span></label>
+      <label class="choice"><input type="radio" name="lv${i}" value="C" ${p.level==='C'?'checked':''}><span>Champion <span class="en" lang="en">· un/une & reading, 9+</span></span></label>
+    </div></fieldset>
+    <fieldset class="field"><legend>Couleur <span class="en" lang="en">Colour</span></legend><div class="choices">
+      ${COLS.map((c,k)=>`<label class="choice swatch"><input type="radio" name="co${i}" value="${k}" ${p.color===k?'checked':''} aria-label="${['rose','bleu','orange','violet'][k]}"><span style="background:${c}"></span></label>`).join('')}
+    </div></fieldset>
+  </div>`).join('');
+}
+function readSetup(){
+  const n=+document.querySelector('input[name=n]:checked').value;
+  for(let i=0;i<n;i++){
+    setupP[i].name=($('nm'+i).value.trim()||'Joueur '+(i+1)).slice(0,14);
+    setupP[i].level=document.querySelector(`input[name=lv${i}]:checked`).value;
+    setupP[i].color=+document.querySelector(`input[name=co${i}]:checked`).value;
+  }
+  try{localStorage.setItem('blocabloc',JSON.stringify({n,p:setupP}))}catch(e){}
+  return n;
+}
+document.querySelectorAll('input[name=n]').forEach(r=>r.addEventListener('change',()=>{readSetupSafe();drawSetup()}));
+function readSetupSafe(){try{const n=setupP.length;for(let i=0;i<n;i++){if(!$('nm'+i))continue;setupP[i].name=$('nm'+i).value;const l=document.querySelector(`input[name=lv${i}]:checked`);if(l)setupP[i].level=l.value;const c=document.querySelector(`input[name=co${i}]:checked`);if(c)setupP[i].color=+c.value}}catch(e){}}
+drawSetup();
+
+/* voice: Claude tts, else browser French voice */
+let tts=null,dict=null,listening=false;
+function speak(text){
+  if(tts){tts.speak(text,{language:'fr'}).catch(()=>{});return}
+  try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.85;
+    const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){}
+}
+const canSpeak=()=>!!tts||('speechSynthesis' in window);
+
+let st=null;
+function start(){
+  const n=readSetup();
+  st={players:setupP.slice(0,n).map(p=>({...p,blocks:0,streak:0})),cur:0,recent:[],q:null};
+  $('setup').hidden=true;$('game').hidden=false;
+  drawPlots();newQ();
+}
+$('start').addEventListener('click',start);
+$('quit').addEventListener('click',()=>{stopMic();$('game').hidden=true;$('setup').hidden=false;drawSetup();$('start').focus()});
+$('again').addEventListener('click',()=>{$('win').close();start()});
+$('change').addEventListener('click',()=>{$('win').close();$('game').hidden=true;$('setup').hidden=false;drawSetup();$('start').focus()});
+
+function drawPlots(){
+  $('plots').innerHTML=st.players.map((p,i)=>{
+    const filled=new Set(ORDER.slice(0,p.blocks));
+    const cells=MAP.flat().map((t,k)=>!t?'<span class="c n"></span>':`<span class="c ${filled.has(k)?'f '+t:'e'}"></span>`).join('');
+    return `<div class="plot ${i===st.cur?'cur':''}"><span class="streak">${p.streak?'Série : '+p.streak:'&nbsp;'}</span><div class="tag"><span class="dot" style="background:${COLS[p.color]}"></span>${esc(p.name)} · ${p.blocks}/${GOAL}</div>
+      <div class="house" aria-hidden="true">${cells}</div></div>`}).join('');
+  $('scene').setAttribute('aria-label',st.players.map(p=>`${p.name} : ${p.blocks} blocs sur ${GOAL}`).join(', '));
+}
+
+function pick(level){
+  const pool=W.filter(w=>level==='C'||w[3]===1);
+  let w;do{w=rnd(pool)}while(st.recent.includes(w[2])&&pool.length>10);
+  st.recent.push(w[2]);if(st.recent.length>10)st.recent.shift();
+  return [w,pool];
+}
+function others(w,pool,k){return shuffle(pool.filter(x=>x!==w&&x[0]!==w[0])).slice(0,k)}
+
+function newQ(){
+  const p=st.players[st.cur];
+  const [w,pool]=pick(p.level);
+  let type=rnd(p.level==='E'?['dis','dis','ecoute']:['dis','genre','lis']);
+  if(type==='ecoute'&&!canSpeak())type='dis';
+  st.q={w,type,hint:false,done:false,opts:null};
+  if(type==='ecoute')st.q.opts=shuffle([w,...others(w,pool,2)]);
+  if(type==='lis')st.q.opts=shuffle([w,...others(w,pool,3)]);
+  $('tdot').style.background=COLS[p.color];
+  $('tname').textContent=`À toi, ${p.name} !`;
+  $('fb').hidden=true;
+  renderQ();drawPlots();
+  $('tname').focus();
+}
+
+function renderQ(){
+  const {w,type}=st.q,p=st.players[st.cur];let h='';
+  if(type==='dis'){
+    const need=p.level==='C';
+    h=`<div class="pic">${w[0]}</div>
+    <p class="prompt">${need?'Dis-le avec <em>un</em> ou <em>une</em> !':'Comment ça s’appelle ?'}<span class="en" lang="en">${need?'Say it in French with un or une':'Say it in French, out loud'}</span></p>
+    <div class="row">
+      ${dict?'<button class="mic" id="mic">Parler</button>':''}
+      ${canSpeak()?'<button class="alt" id="hint">Indice : écouter</button>':''}
+      <button class="alt" id="show">Voir le mot</button>
+    </div>
+    <p class="heard" id="heard"></p>
+    <p class="word" id="reveal" hidden>${esc(full(w))}</p>
+    <div class="mum"><p>Maman valide :</p><span class="en" lang="en">Did they say it right?</span>
+      <div class="row"><button class="yes" id="ok">Oui, c’est juste</button><button class="nope" id="ko">Pas encore</button></div></div>`;
+  }else if(type==='ecoute'){
+    h=`<p class="prompt">Écoute et trouve la bonne image !<span class="en" lang="en">Listen, then tap the right picture</span></p>
+    <div class="row"><button id="play">Écouter le mot</button></div>
+    <div class="opts">${st.q.opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+  }else if(type==='genre'){
+    h=`<div class="pic">${w[0]}</div><p class="word">… ${esc(w[2])}</p>
+    <p class="prompt">Un ou une ?<span class="en" lang="en">Is it un or une?</span></p>
+    <div class="opts"><button class="big" data-g="un">un</button><button class="big" data-g="une">une</button></div>`;
+  }else{
+    h=`<p class="prompt">Lis le mot et trouve l’image !<span class="en" lang="en">Read the word, tap the picture</span></p>
+    <p class="word">${esc(full(w))}</p>
+    <div class="opts">${st.q.opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div>`;
+  }
+  $('qbody').innerHTML=h;
+  const on=(id,f)=>{const b=$(id);if(b)b.addEventListener('click',f)};
+  on('mic',toggleMic);
+  on('hint',()=>{st.q.hint=true;speak(full(w))});
+  on('show',()=>{st.q.hint=true;$('reveal').hidden=false;speak(full(w))});
+  on('ok',()=>finish(true));
+  on('ko',()=>finish(false));
+  on('play',()=>speak(full(w)));
+  $('qbody').querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>finish(st.q.opts[+b.dataset.i]===w)));
+  $('qbody').querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>finish(b.dataset.g===w[1])));
+  if(type==='ecoute')speak(full(w));
+}
+
+/* speech matching, kept lenient for young accents */
+const norm=s=>s.toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z\s-]/g,' ').replace(/-/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function matches(heard){
+  const {w}=st.q,p=st.players[st.cur];
+  const strip=s=>s.replace(/^(un|une|le|la|les|l|des|du) /,'');
+  const target=norm(p.level==='C'?full(w):w[2]);
+  const toks=norm(heard).split(' ').filter(Boolean),k=target.split(' ').length;
+  for(let i=0;i+k<=toks.length;i++){
+    let seg=toks.slice(i,i+k).join(' '),t=target;
+    if(p.level!=='C'){seg=strip(seg);t=strip(t)}
+    if(seg===t||lev(seg,t)<=Math.max(1,Math.floor(t.length*.3)))return true;
+  }
+  if(p.level!=='C'&&toks.some(x=>lev(x,norm(w[2]))<=Math.max(1,Math.floor(w[2].length*.3))))return true;
+  return false;
+}
+function toggleMic(){
+  if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  st.q.heardText='';
+  dict.start().catch(e=>{const h=$('heard');if(h)h.textContent=e&&e.code==='not_granted'?'Micro refusé — Maman valide !':'Micro indisponible — Maman valide !'});
+}
+function stopMic(){if(dict&&listening)dict.stop().catch(()=>{})}
+function onHeard(text,final){
+  if(!st||!st.q||st.q.done||st.q.type!=='dis')return;
+  const h=$('heard');if(h)h.textContent='J’ai entendu : « '+text+' »';
+  if(matches(text)){stopMic();finish(true)}
+  else if(final&&h)h.textContent='J’ai entendu : « '+text+' » — réessaie, ou Maman valide !';
+}
+
+function finish(ok){
+  const q=st.q;if(q.done)return;q.done=true;stopMic();
+  const p=st.players[st.cur];let msg,gain=0;
+  if(ok){
+    gain=1;
+    if(!q.hint){p.streak++;if(p.streak%3===0)gain=2}else p.streak=0;
+    p.blocks=Math.min(GOAL,p.blocks+gain);
+    msg=`<strong>${rnd(PRAISE)}</strong>${esc(full(q.w))} — ${gain===2?'Combo ! +2 blocs':'+1 bloc'}`;
+  }else{
+    p.streak=0;
+    msg=`<strong>Presque !</strong>C’était : <b>${esc(full(q.w))}</b> ${q.w[0]}`;
+  }
+  speak(ok?full(q.w):'C’était '+full(q.w));
+  $('qbody').querySelectorAll('button').forEach(b=>b.disabled=true);
+  const fb=$('fb');fb.className='fb '+(ok?'good':'bad');fb.hidden=false;
+  const won=p.blocks>=GOAL;
+  fb.innerHTML=msg+`<div class="row"><button id="next">${won?'Voir la maison !':'Suivant'}</button></div>`;
+  $('live').textContent=fb.textContent;
+  drawPlots();
+  $('next').addEventListener('click',()=>{if(won)return winner(p);st.cur=(st.cur+1)%st.players.length;newQ()});
+  $('next').focus();
+}
+function winner(p){
+  $('winT').textContent=`Victoire, ${p.name} !`;
+  $('winP').textContent=st.players.length>1?'Ta maison est finie la première. Bien joué à tous les deux !':'Ta maison est finie. Bravo !';
+  speak('Victoire ! Bravo '+p.name+' !');
+  $('win').showModal();
+}
+
+/* browser speech recognition in French (Chrome, Edge, Safari) — used on GitHub Pages or any normal site */
+function webDictation(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  const h={p:()=>{},f:()=>{},s:()=>{}};let r=null;
+  return{
+    onPartial:f=>h.p=f,onFinal:f=>h.f=f,onState:f=>h.s=f,
+    start(){return new Promise((res,rej)=>{
+      r=new SR();r.lang='fr-FR';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
+      r.onstart=()=>{h.s({state:'listening'});res()};
+      r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];
+        const alts=Array.from(x).map(a=>a.transcript).join(' / ');
+        if(x.isFinal)h.f({text:alts});else h.p({text:x[0].transcript})}};
+      r.onerror=e=>{h.s({state:'idle',reason:e.error});rej({code:e.error==='not-allowed'?'not_granted':e.error})};
+      r.onend=()=>h.s({state:'idle',reason:'stopped'});
+      try{r.start()}catch(e){rej(e)}
+    })},
+    stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}
+  };
+}
+function wireDict(d){dict=d;
+    d.onPartial(({text})=>onHeard(text,false));
+    d.onFinal(({text})=>{st&&st.q&&(st.q.heardText=((st.q.heardText||'')+' '+text).trim());onHeard(st&&st.q?st.q.heardText:text,true)});
+    d.onState(({state})=>{listening=state==='listening';const m=$('mic');if(m){m.classList.toggle('on',listening);m.textContent=listening?'J’écoute… (stop)':'Parler'}});
+}
+const inClaude=!!(window.claude&&window.claude.use);
+if(!inClaude){const wd=webDictation();if(wd)wireDict(wd)}
+(async()=>{try{if(inClaude){
+  const t=await window.claude.use('tts');if(t)tts=t;
+  const d=await window.claude.use('dictation');
+  if(d)wireDict(d);else{const wd=webDictation();if(wd)wireDict(wd)}
+  if(st&&st.q&&!st.q.done)renderQ();
+}}catch(e){}})();
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+}
+</script>
+</body>
+</html>
