@@ -133,11 +133,11 @@ legend{font-weight:800;margin-bottom:8px}
 .c.n{visibility:hidden}
 .c.f{box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.22);animation:pop .35s ease-out}
 @keyframes pop{0%{transform:translateY(-30px) scale(.6);opacity:0}70%{transform:translateY(3px)}100%{transform:none;opacity:1}}
-.grass{background:linear-gradient(#5cc45f 0 32%,#8b5a2b 32%)}
+.stone{background:radial-gradient(circle at 28% 30%,#a4aab0 0 3px,transparent 4px),radial-gradient(circle at 70% 68%,#6c7278 0 3px,transparent 4px),radial-gradient(circle at 75% 22%,#6c7278 0 2px,transparent 3px),#878d93}
 .wood{background:repeating-linear-gradient(#b07a43 0 9px,#93622f 9px 11px)}
 .glass{background:linear-gradient(135deg,#d9f4fd 0 30%,#9fdcf2 30% 60%,#d9f4fd 60%)}
-.door{background:radial-gradient(circle at 75% 55%,#ffc928 0 3px,transparent 4px),#6b3f1d}
-.roof{background:repeating-linear-gradient(90deg,#c0392b 0 14px,#9e2a1f 14px 16px)}
+.door{background:radial-gradient(circle at 75% 45%,#ffc928 0 3px,transparent 4px),#6b3f1d}
+.doortop{background:linear-gradient(#5a3418,#5a3418) 50% 60%/50% 50% no-repeat,#6b3f1d}
 .tag{background:var(--card);border-radius:10px;padding:6px 12px;font-weight:800;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .tag .dot{width:16px;height:16px}
 .plot.cur .tag{box-shadow:0 0 0 3px var(--ink)}
@@ -154,7 +154,7 @@ legend{font-weight:800;margin-bottom:8px}
       <div class="ground" aria-hidden="true"></div>
     </div>
     <div class="under">
-      <span class="en" lang="en">14 blocks finish a house. 3 right in a row = bonus block.</span>
+      <span class="en" lang="en"><span id="goal">19</span> blocks finish a house. 3 right in a row = bonus block.</span>
       <button class="alt" id="quit">Nouvelle partie</button>
     </div>
   </div>
@@ -185,34 +185,17 @@ dialog h2{font-size:40px;margin-bottom:8px}
 </dialog>
 <div id="live" class="sr" aria-live="polite"></div>
 
+<script src="words.js"></script>
 <script>
 {
-const W=[
-['🍎','une','pomme',1],['🐱','un','chat',1],['🐶','un','chien',1],['🏠','une','maison',1],['🌳','un','arbre',1],
-['☀️','un','soleil',1],['⭐','une','étoile',1],['🍄','un','champignon',1],['🪙','une','pièce',1],['🐷','un','cochon',1],
-['🐮','une','vache',1],['🐟','un','poisson',1],['🌸','une','fleur',1],['❤️','un','cœur',1],['🎂','un','gâteau',1],
-['🚗','une','voiture',1],['🌙','une','lune',1],['🔥','un','feu',1],['🔑','une','clé',1],['🍌','une','banane',1],
-['🥚','un','œuf',1],['🐰','un','lapin',1],['🐦','un','oiseau',1],['🍦','une','glace',1],['⚽','un','ballon',1],['📖','un','livre',1],
-['🛡️','un','bouclier',2],['⛏️','une','pioche',2],['💎','un','diamant',2],['👑','une','couronne',2],['🐉','un','dragon',2],
-['🏰','un','château',2],['🚀','une','fusée',2],['🕷️','une','araignée',2],['💣','une','bombe',2],['🏹','un','arc',2],
-['⚡','un','éclair',2],['⛰️','une','montagne',2],['🌋','un','volcan',2],['🦇','une','chauve-souris',2],['🐺','un','loup',2],
-['👻','un','fantôme',2],['🗺️','une','carte',2],['🕯️','une','bougie',2],['🐢','une','tortue',2],['🦔','un','hérisson',2],
-['🍓','une','fraise',2],['☁️','un','nuage',2],['🐧','un','pingouin',2],['🧟','un','zombie',2],['🐸','une','grenouille',2],
-['🦈','un','requin',2],['🗡️','une','épée',2],['🧀','un','fromage',2],['🥖','une','baguette',2]];
-const THEMES={
-classique:{words:[]},
-noel:{words:[
-['🎄','un','sapin',1],['🎁','un','cadeau',1],['🔔','une','cloche',1],['🧦','une','chaussette',1],['🍪','un','biscuit',1],['🍫','un','chocolat',1],
-['⛄','un','bonhomme de neige',2],['❄️','un','flocon',2],['🦌','un','renne',2],['🧣','une','écharpe',2],['🧤','un','gant',2],['🛷','une','luge',2],['👼','un','ange',2]]},
-anniv:{words:[
-['🎈','un','ballon',1],['🎁','un','cadeau',1],['🍬','un','bonbon',1],['🎩','un','chapeau',1],['🍕','une','pizza',1],['🧸','un','nounours',1],
-['🎉','une','fête',2],['🍭','une','sucette',2],['🤡','un','clown',2],['🪅','une','piñata',2],['💌','une','lettre',2]]}};
-const MAP=[[0,0,'roof',0,0],[0,'roof','roof','roof',0],['wood','glass','door','glass','wood'],['grass','grass','grass','grass','grass']];
+// Luca's design, top row first; blocks are placed from the bottom up.
+const MAP=[[0,0,'wood',0,0],[0,'wood','wood','wood',0],['wood','glass','doortop','glass','wood'],['wood','wood','door','wood','wood'],['stone','stone','stone','stone','stone']];
 const ORDER=[];for(let r=MAP.length-1;r>=0;r--)for(let c=0;c<5;c++)if(MAP[r][c])ORDER.push(r*5+c);
 const GOAL=ORDER.length;
 const COLS=['#ff5ea8','#3d7bff','#ff8a1f','#8a4dff','#e53935'];
 const PRAISE=['Bravo !','Super !','Génial !','Trop fort !','Excellent !'];
 const $=id=>document.getElementById(id);
+$('goal').textContent=GOAL;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -312,7 +295,9 @@ function pick(level){
   // Theme words replace base words of the same name (🎈 ballon over ⚽ ballon).
   const pool=[...extra,...W.filter(w=>ok(w)&&!names.has(w[2]))];
   const src=extra.length&&Math.random()<.6?extra:pool;
-  let w,tries=0;do{w=rnd(src)}while(st.recent.includes(w[2])&&tries++<30);
+  // Prefer words not seen lately; small theme lists fall back to the full pool, never to a repeat.
+  const fresh=a=>a.filter(x=>!st.recent.includes(x[2]));
+  const w=rnd(fresh(src).length?fresh(src):fresh(pool).length?fresh(pool):pool);
   st.recent.push(w[2]);if(st.recent.length>10)st.recent.shift();
   return [w,pool];
 }
@@ -322,6 +307,8 @@ function newQ(){
   const p=st.players[st.cur];
   const [w,pool]=pick(p.level);
   let type=rnd(p.level==='E'?['dis','dis','ecoute']:['dis','genre','lis']);
+  // The un/une question can't ask about le/la words like la neige.
+  if(type==='genre'&&!/^une?$/.test(w[1]))type='dis';
   if(type==='ecoute'&&!canSpeak())type='dis';
   st.q={w,type,hint:false,done:false,opts:null};
   if(type==='ecoute')st.q.opts=shuffle([w,...others(w,pool,2)]);
@@ -336,9 +323,9 @@ function newQ(){
 function renderQ(){
   const {w,type}=st.q,p=st.players[st.cur];let h='';
   if(type==='dis'){
-    const need=p.level==='C';
+    const need=p.level==='C',ll=!/^une?$/.test(w[1]);
     h=`<div class="pic">${w[0]}</div>
-    <p class="prompt">${need?'Dis-le avec <em>un</em> ou <em>une</em> !':'Comment ça s’appelle ?'}<span class="en" lang="en">${need?'Say it in French with un or une':'Say it in French, out loud'}</span></p>
+    <p class="prompt">${need?(ll?'Dis-le avec <em>le</em> ou <em>la</em> !':'Dis-le avec <em>un</em> ou <em>une</em> !'):'Comment ça s’appelle ?'}<span class="en" lang="en">${need?(ll?'Say it in French with le or la':'Say it in French with un or une'):'Say it in French, out loud'}</span></p>
     <div class="row">
       ${dict?'<button class="mic" id="mic">Parler</button>':''}
       ${canSpeak()?'<button class="alt" id="hint">Indice : écouter</button>':''}
@@ -419,6 +406,8 @@ function finish(ok){
   }
   speak(ok?full(q.w):'C’était '+full(q.w));
   $('qbody').querySelectorAll('button').forEach(b=>b.disabled=true);
+  // Hide the spent controls so the feedback and Suivant sit right under the picture on phones.
+  $('qbody').querySelectorAll('.row,.mum,.heard').forEach(e=>e.hidden=true);
   const fb=$('fb');fb.className='fb '+(ok?'good':'bad');fb.hidden=false;
   const won=p.blocks>=GOAL;
   fb.innerHTML=msg+`<div class="row"><button id="next">${won?'Voir la maison !':'Suivant'}</button></div>`;
