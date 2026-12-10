@@ -1,0 +1,95 @@
+/* Bloc à Bloc styles, in page order */
+/* VOICE: playful, loud, kind — a game for a 7 and a 10 year old.
+   IDEA: a building plot in a blocky world; every French word earns a block for your house.
+   PICTURE: the sky-and-grass scene with each player's house growing block by block.
+   COLOUR and TYPE: sky blue ground, grass green, wood brown, coin yellow accent; night sky in dark. Pixelify Sans titles, Nunito body.
+   LAYOUT: challenge card first, build scene beside it (stacked on phones); setup screen before. */
+:root{color-scheme:light dark;--sky:light-dark(#7fd3f7,#14213d);--sky2:light-dark(#c4ecfb,#2a3a63);--card:light-dark(#fff,#1d2538);--ink:light-dark(#1b1f2a,#f3f5fb);--soft:light-dark(#566074,#b7c0d6);--grass:#4caf50;--dirt:#8b5a2b;--coin:#ffc928;--coinInk:#3a2a00;--ok:light-dark(#1f7a33,#6fe08a);--no:light-dark(#b3261e,#ff8a80);--line:light-dark(#d8dde8,#36405a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(var(--sky),var(--sky2));min-height:100vh;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;font-weight:800;cursor:pointer;background:var(--coin);color:var(--coinInk);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+button.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),inset 0 -5px 0 var(--line)}
+:focus-visible{outline:4px solid #ff5ea8;outline-offset:3px}
+.en{font-size:14px;color:var(--soft);font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:grid;grid-template-columns:repeat(2,16px);gap:3px}
+.logo i{width:16px;height:16px;border-radius:3px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+.top h1{font-size:clamp(32px,6vw,48px)}
+.setup{display:grid;gap:18px}
+.card{background:var(--card);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:800;margin-bottom:8px}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field input[type=text]{min-height:48px;border-radius:10px;border:2px solid var(--line);background:transparent;padding:8px 12px;font-size:18px}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.choice span{display:block;min-height:48px;padding:10px 16px;border-radius:12px;border:3px solid var(--line);font-weight:800}
+.choice input:checked+span{border-color:var(--ink);background:color-mix(in srgb,var(--coin) 40%,transparent)}
+.choice input:focus-visible+span{outline:4px solid #ff5ea8;outline-offset:3px}
+.swatch span{width:52px;height:52px;padding:0}
+.go{font-size:22px;padding:14px 36px;justify-self:start}
+.card h2{font-size:28px;margin-bottom:14px}
+.game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
+.turn{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.turn h2{font-size:clamp(26px,4vw,34px)}
+.dot{width:22px;height:22px;border-radius:5px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.25)}
+.pic{font-size:clamp(96px,18vw,150px);line-height:1;text-align:center;padding:14px 0;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
+.prompt{text-align:center;font-weight:800;font-size:22px}
+.prompt .en{display:block}
+.word{text-align:center;font-family:"Pixelify Sans",sans-serif;font-size:clamp(32px,6vw,46px);margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:16px}
+.opts button{font-size:64px;min-height:120px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 3px var(--line),inset 0 -6px 0 var(--line)}
+.opts button.big{font-size:40px;font-family:"Pixelify Sans",sans-serif}
+.heard{text-align:center;min-height:1.5em;color:var(--soft);margin-top:10px}
+.mum{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px;text-align:center}
+.mum p{margin:0 0 4px;font-weight:800}
+.yes{background:var(--ok);color:#fff}.nope{background:var(--no);color:#fff}
+.fb{margin-top:18px;text-align:center;border-radius:14px;padding:14px}
+.fb.good{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.fb.bad{background:color-mix(in srgb,var(--no) 15%,transparent)}
+.fb strong{display:block;font-family:"Pixelify Sans",sans-serif;font-size:30px}
+.mic.on{background:var(--no);color:#fff}
+.scene{position:relative;border-radius:18px;overflow:hidden;background:var(--sky);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.plots{display:flex;gap:16px;justify-content:space-around;align-items:flex-end;padding:90px 12px 0;position:relative;z-index:1}
+.ground{height:70px;background:linear-gradient(var(--grass) 0 14px,var(--dirt) 14px)}
+.orb{position:absolute;top:18px;right:22px;width:56px;height:56px;border-radius:8px;background:light-dark(#ffe066,#e8ecf5);box-shadow:0 0 0 8px light-dark(rgba(255,224,102,.35),rgba(232,236,245,.15))}
+.cloud{position:absolute;height:18px;background:light-dark(#fff,#3b4b78);border-radius:4px;opacity:.9}
+.cloud::before{content:"";position:absolute;left:18%;top:-12px;width:45%;height:14px;background:inherit;border-radius:4px}
+.scene{--cs:clamp(24px,3.3vw,42px)}@media(max-width:860px){.scene{--cs:clamp(24px,7vw,42px)}}
+.plot{display:grid;gap:8px;justify-items:center;position:relative;z-index:1}
+.house{display:grid;grid-template-columns:repeat(5,var(--cs));gap:2px}
+.c{aspect-ratio:1;border-radius:3px}
+.c.e{outline:2px dashed light-dark(rgba(0,0,0,.18),rgba(255,255,255,.18));outline-offset:-3px}
+.c.n{visibility:hidden}
+.c.f{box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.22);animation:pop .35s ease-out}
+@keyframes pop{0%{transform:translateY(-30px) scale(.6);opacity:0}70%{transform:translateY(3px)}100%{transform:none;opacity:1}}
+.stone{background:radial-gradient(circle at 28% 30%,#a4aab0 0 3px,transparent 4px),radial-gradient(circle at 70% 68%,#6c7278 0 3px,transparent 4px),radial-gradient(circle at 75% 22%,#6c7278 0 2px,transparent 3px),#878d93}
+.wood{background:repeating-linear-gradient(#b07a43 0 9px,#93622f 9px 11px)}
+.glass{background:linear-gradient(135deg,#d9f4fd 0 30%,#9fdcf2 30% 60%,#d9f4fd 60%)}
+.door{background:radial-gradient(circle at 75% 45%,#ffc928 0 3px,transparent 4px),#6b3f1d}
+.doortop{background:linear-gradient(#5a3418,#5a3418) 50% 60%/50% 50% no-repeat,#6b3f1d}
+.tag{background:var(--card);border-radius:10px;padding:6px 12px;font-weight:800;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.tag .dot{width:16px;height:16px}
+.plot.cur .tag{box-shadow:0 0 0 3px var(--ink)}
+.streak{font-size:14px;font-weight:800;color:var(--ink)}
+.plot .house{margin-top:6px}
+.under{display:flex;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--soft)}
+.foot label{font-weight:800}
+.foot select{max-width:100%;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:6px 10px;color:inherit;font:600 14px Nunito,system-ui,sans-serif}
+.foot button{min-height:40px;padding:6px 14px;font-size:14px}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:28px;max-width:min(92vw,440px);text-align:center}
+dialog::backdrop{background:rgba(10,20,40,.55)}
+dialog h2{font-size:40px;margin-bottom:8px}
