@@ -60,6 +60,7 @@ legend{font-weight:800;margin-bottom:8px}
 .fb.good{background:color-mix(in srgb,var(--ok) 18%,transparent)}
 .fb.bad{background:color-mix(in srgb,var(--no) 15%,transparent)}
 .fb strong{display:block;font-family:"Pixelify Sans",sans-serif;font-size:30px}
+.icon{min-width:64px;padding:6px 14px;font-size:28px;line-height:1}
 .mic.on{background:var(--no);color:#fff}
 .scene{position:relative;border-radius:18px;overflow:hidden;background:var(--sky);box-shadow:0 6px 0 rgba(0,0,0,.12)}
 .plots{display:flex;gap:16px;justify-content:space-around;align-items:flex-end;padding:90px 12px 0;position:relative;z-index:1}

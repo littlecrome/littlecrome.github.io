@@ -221,8 +221,8 @@ function renderQ(){
     <p class="prompt">${need?(ll?'Dis-le avec <em>le</em> ou <em>la</em> !':'Dis-le avec <em>un</em> ou <em>une</em> !'):'Comment ça s’appelle ?'}<span class="en" lang="en">${need?(ll?'Say it in French with le or la':'Say it in French with un or une'):'Say it in French, out loud'}</span></p>
     <div class="row">
       ${dict?'<button class="mic" id="mic">Parler</button>':''}
-      ${canSpeak()?'<button class="alt" id="hint">Indice : écouter</button>':''}
-      <button class="alt" id="show">Voir le mot</button>
+      ${canSpeak()?'<button class="alt icon" id="hint" aria-label="Indice : écouter" title="Indice : écouter">🔊</button>':''}
+      <button class="alt icon" id="show" aria-label="Voir le mot" title="Voir le mot">👀</button>
     </div>
     <p class="heard" id="heard"></p>
     <p class="word" id="reveal" hidden>${esc(full(w))}</p>
